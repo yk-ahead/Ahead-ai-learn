@@ -1,3 +1,4 @@
+import os
 import calendar
 import dateutil.parser as parser
 from datetime import date
@@ -30,7 +31,7 @@ from langchain_openai import ChatOpenAI
 llm = ChatOpenAI(
     temperature=0.95,
     model="qwen-plus",
-    api_key=SecretStr('sk-31bb7a65dd4047aba9b14a95c08be52c'),
+    api_key=SecretStr(os.getenv('DASHSCOPE_API_KEY', '')),
     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
 )
 

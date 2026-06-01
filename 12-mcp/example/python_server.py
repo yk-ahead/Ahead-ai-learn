@@ -6,6 +6,20 @@ from mcp.server import FastMCP
 mcp = FastMCP("PythonServer")
 USER_AGENT = "PythonServer-app/1.0"
 
+_BLOCKED_MODULES = {'os', 'sys', 'subprocess', 'shutil', 'socket', 'http', 'ftplib', 'ctypes', 'signal'}
+_BLOCKED_BUILTINS = {'exec', 'eval', 'compile', '__import__', 'open', 'input', 'breakpoint', 'exit', 'quit'}
+
+
+def _check_code_safety(code: str) -> str | None:
+    for mod in _BLOCKED_MODULES:
+        if f'import {mod}' in code or f'from {mod}' in code:
+            return f"Blocked: importing '{mod}' is not allowed"
+    for b in _BLOCKED_BUILTINS:
+        if f'{b}(' in code:
+            return f"Blocked: '{b}()' is not allowed"
+    return None
+
+
 @mcp.tool()
 async def python_inter(python_code):
     """
@@ -13,6 +27,10 @@ async def python_inter(python_code):
     :param python_code: 字符串形式的 Python 代码
     :return: 代码运行的最终结果
     """
+    safety_err = _check_code_safety(python_code)
+    if safety_err:
+        return json.dumps(safety_err, ensure_ascii=False)
+
     g = globals()
 
     try:

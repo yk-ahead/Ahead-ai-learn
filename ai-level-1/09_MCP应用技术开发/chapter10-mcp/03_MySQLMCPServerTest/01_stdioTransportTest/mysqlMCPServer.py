@@ -120,7 +120,10 @@ async def read_resource(uri: AnyUrl) -> str:
             with conn.cursor() as cursor:
                 # 执行 SQL 查询，读取表中的前 100 条记录
                 # 注意：此处直接使用 table 变量拼接查询字符串，有潜在的 SQL 注入风险
-                cursor.execute(f"SELECT * FROM {table} LIMIT 100")
+                import re
+                if not re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', table):
+                    raise ValueError(f"Invalid table name: {table}")
+                cursor.execute(f"SELECT * FROM `{table}` LIMIT 100")
                 # 获取表的列名：
                 # cursor.description 返回查询结果的列描述信息
                 # 列表推导式提取每列的名称（desc[0]）

@@ -1,3 +1,5 @@
+import os
+
 from langchain import hub
 from langchain.agents import create_openai_functions_agent, AgentExecutor, create_tool_calling_agent
 from langchain_community.tools.tavily_search import TavilySearchResults
@@ -47,7 +49,7 @@ prompt = hub.pull("hwchase17/openai-functions-agent")
 llm = ChatOpenAI(
     temperature=0.95,
     model="qwen-plus",
-    api_key=SecretStr('sk-31bb7a65dd4047aba9b14a95c08be52c'),
+    api_key=SecretStr(os.getenv('DASHSCOPE_API_KEY', '')),
     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
 )
 

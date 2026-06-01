@@ -1,4 +1,6 @@
 import json
+import os
+import re
 
 import pymysql
 import requests
@@ -13,7 +15,7 @@ def get_weather(city: str):
     """
     # Open Weather API 配置
     open_weather_base_url = "https://api.openweathermap.org/data/2.5/weather"
-    open_weather_api_key = "57ae333b23774c9bb9b82273213d7d47"
+    open_weather_api_key = os.getenv("OPEN_WEATHER_API_KEY", "")
     params = {
         "q": city,
         "appid": open_weather_api_key,
@@ -25,12 +27,30 @@ def get_weather(city: str):
     return json.dumps(data, ensure_ascii=False)
 
 
+_BLOCKED_MODULES = {'os', 'sys', 'subprocess', 'shutil', 'socket', 'http', 'ftplib', 'ctypes', 'signal'}
+_BLOCKED_BUILTINS = {'exec', 'eval', 'compile', '__import__', 'open', 'input', 'breakpoint', 'exit', 'quit'}
+
+
+def _check_code_safety(code: str) -> str | None:
+    for mod in _BLOCKED_MODULES:
+        if f'import {mod}' in code or f'from {mod}' in code:
+            return f"Blocked: importing '{mod}' is not allowed"
+    for b in _BLOCKED_BUILTINS:
+        if f'{b}(' in code:
+            return f"Blocked: '{b}()' is not allowed"
+    return None
+
+
 def python_inter(python_code):
     """
     运行用户提供的 Python 代码，并返回执行结果
     :param python_code: 字符串形式的 Python 代码
     :return: 代码运行的最终结果
     """
+    safety_err = _check_code_safety(python_code)
+    if safety_err:
+        return json.dumps(safety_err, ensure_ascii=False)
+
     g = globals()
 
     try:
@@ -70,10 +90,10 @@ def sql_inter(sql_query):
     :param sql_query: 字符串形式的 SQL 查询语句，用于执行 MySQL 中的 school 数据库中各张表进行查询，并获取表中的各类相关信息
     :return: sql_query 的执行结果
     """
-    connection = pymysql.connect(host='127.0.0.1',
-                                 user='root',
-                                 password='root',
-                                 database='school',
+    connection = pymysql.connect(host=os.getenv('DB_HOST', '127.0.0.1'),
+                                 user=os.getenv('DB_USER', 'root'),
+                                 password=os.getenv('DB_PASS', ''),
+                                 database=os.getenv('DB_NAME', 'school'),
                                  charset='utf8mb4')
     try:
         with connection.cursor() as cursor:

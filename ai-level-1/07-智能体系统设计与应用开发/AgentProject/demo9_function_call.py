@@ -8,7 +8,7 @@ load_dotenv()
 
 # client = OpenAI()
 # model = "gpt-4"
-client = OpenAI(api_key='sk-31bb7a65dd4047aba9b14a95c08be52c', base_url='https://dashscope.aliyuncs.com/compatible-mode/v1')
+client = OpenAI(api_key=os.getenv('DASHSCOPE_API_KEY'), base_url='https://dashscope.aliyuncs.com/compatible-mode/v1')
 model = "qwen-plus"
 
 # 告诉大模型这个函数的存在

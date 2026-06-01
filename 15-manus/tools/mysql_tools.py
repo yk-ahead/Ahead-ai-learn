@@ -1,6 +1,7 @@
 import csv
 import json
 import os
+import re
 
 import pandas as pd
 import pymysql
@@ -137,14 +138,18 @@ def export_table_to_csv(table_name, output_file):
     :param output_file: 输出的 CSV 文件路径
     :return:
     """
-    connection = pymysql.connect(host='127.0.0.1',
-                                 user='root',
-                                 password='root',
-                                 database='school',
+    load_dotenv(override=True)
+    connection = pymysql.connect(host=os.getenv('DB_HOST', '127.0.0.1'),
+                                 port=int(os.getenv('DB_PORT', '3306')),
+                                 user=os.getenv('DB_USER', 'root'),
+                                 password=os.getenv('DB_PASS', ''),
+                                 database=os.getenv('DB_NAME', 'school'),
                                  charset='utf8mb4')
     try:
         with connection.cursor() as cursor:
-            query = f"SELECT * FROM {table_name}"
+            if not re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', table_name):
+                raise ValueError(f"Invalid table name: {table_name}")
+            query = f"SELECT * FROM `{table_name}`"
             cursor.execute(query)
 
             # 获取所有列名
