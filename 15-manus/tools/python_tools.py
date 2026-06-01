@@ -1,3 +1,17 @@
+_BLOCKED_MODULES = {'os', 'sys', 'subprocess', 'shutil', 'socket', 'http', 'ftplib', 'ctypes', 'signal'}
+_BLOCKED_BUILTINS = {'exec', 'eval', 'compile', '__import__', 'open', 'input', 'breakpoint', 'exit', 'quit'}
+
+
+def _check_code_safety(py_code: str) -> str | None:
+    for mod in _BLOCKED_MODULES:
+        if f'import {mod}' in py_code or f'from {mod}' in py_code:
+            return f"Blocked: importing '{mod}' is not allowed"
+    for b in _BLOCKED_BUILTINS:
+        if f'{b}(' in py_code:
+            return f"Blocked: '{b}()' is not allowed"
+    return None
+
+
 def python_inter(py_code, g='globals()'):
     """
     专门用于执行用户提供的 Python 代码，并返回执行结果
@@ -7,6 +21,9 @@ def python_inter(py_code, g='globals()'):
     """
 
     print("正在调用 python_inter 函数")
+    safety_err = _check_code_safety(py_code)
+    if safety_err:
+        return safety_err
     try:
         # 若是表达式，直接运行并返回结果，如"1+1"，"max([1,2,3])"
         result = eval(py_code, g)

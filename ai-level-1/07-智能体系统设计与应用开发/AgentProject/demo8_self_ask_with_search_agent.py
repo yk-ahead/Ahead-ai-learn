@@ -1,3 +1,5 @@
+import os
+
 from langchain import hub
 from langchain.agents import AgentExecutor, create_self_ask_with_search_agent
 from langchain_community.tools.tavily_search import TavilyAnswer
@@ -15,7 +17,7 @@ tools = [TavilyAnswer(name="Intermediate Answer", description="Answer Search")]
 llm = ChatOpenAI(
     temperature=0.95,
     model="qwen-plus",
-    api_key=SecretStr('sk-31bb7a65dd4047aba9b14a95c08be52c'),
+    api_key=SecretStr(os.getenv('DASHSCOPE_API_KEY', '')),
     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
 )
 

@@ -1,4 +1,5 @@
 import json
+import os
 from typing import Any
 
 import httpx
@@ -9,7 +10,7 @@ mcp = FastMCP("WeatherServer")
 
 # Open Weather API 配置
 OPEN_WEATHER_BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
-OPEN_WEATHER_API_KEY = "57ae333b23774c9bb9b82273213d7d47"
+OPEN_WEATHER_API_KEY = os.getenv("OPEN_WEATHER_API_KEY", "")
 USER_AGENT = "weather-app/1.0"
 
 

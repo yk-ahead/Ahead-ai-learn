@@ -59,11 +59,11 @@ INSERT INTO Scores (score_id, student_id, SUBJECT, score) VALUES
 """
 
 connection = pymysql.connect(
-    host='127.0.0.1',  # 例如 'localhost'
-    port=3306,  # MySQL默认端口号
-    user='root',  # MySQL用户名
-    password='root',  # MySQL用户密码
-    database='test'  # 要连接的数据库名
+    host=os.getenv('DB_HOST', '127.0.0.1'),  # 例如 'localhost'
+    port=int(os.getenv('DB_PORT', '3306')),  # MySQL默认端口号
+    user=os.getenv('DB_USER', 'root'),  # MySQL用户名
+    password=os.getenv('DB_PASS', ''),  # MySQL用户密码
+    database=os.getenv('DB_NAME', 'test')  # 要连接的数据库名
 )
 cursor = connection.cursor()
 

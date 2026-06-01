@@ -1,4 +1,5 @@
 import json
+import os
 
 import requests
 from openai import OpenAI
@@ -12,7 +13,7 @@ def get_weather(city: str):
     """
     # Open Weather API 配置
     open_weather_base_url = "https://api.openweathermap.org/data/2.5/weather"
-    open_weather_api_key = "57ae333b23774c9bb9b82273213d7d47"
+    open_weather_api_key = os.getenv("OPEN_WEATHER_API_KEY", "")
     params = {
         "q": city,
         "appid": open_weather_api_key,

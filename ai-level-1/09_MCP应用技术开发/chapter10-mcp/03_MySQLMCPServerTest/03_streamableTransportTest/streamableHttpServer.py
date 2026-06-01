@@ -65,8 +65,7 @@ async def lifespan(app: Starlette) -> AsyncIterator[None]:
 
 # 创建 Starlette ASGI 应用程序
 starlette_app = Starlette(
-    # 启用调试模式
-    debug=True,
+    debug=False,
     routes=[
         # 挂载/mcp路由，关联处理流式HTTP请求的函数
         Mount("/mcp", app=handle_streamable_http),

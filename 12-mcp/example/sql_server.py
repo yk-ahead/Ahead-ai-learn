@@ -1,6 +1,8 @@
 import asyncio
 import csv
 import json
+import os
+import re
 
 import pymysql
 from mcp.server import FastMCP
@@ -16,10 +18,10 @@ async def sql_inter(sql_query):
     :param sql_query: 字符串形式的 SQL 查询语句，用于执行 MySQL 中的 school 数据库中各张表进行查询，并获取表中的各类相关信息
     :return: sql_query 的执行结果
     """
-    connection = pymysql.connect(host='127.0.0.1',
-                                 user='root',
-                                 password='root',
-                                 database='school',
+    connection = pymysql.connect(host=os.getenv('DB_HOST', '127.0.0.1'),
+                                 user=os.getenv('DB_USER', 'root'),
+                                 password=os.getenv('DB_PASS', ''),
+                                 database=os.getenv('DB_NAME', 'school'),
                                  charset='utf8mb4')
     try:
         with connection.cursor() as cursor:
@@ -39,14 +41,16 @@ async def export_table_to_csv(table_name, output_file):
     :param output_file: 输出的 CSV 文件路径
     :return:
     """
-    connection = pymysql.connect(host='127.0.0.1',
-                                 user='root',
-                                 password='root',
-                                 database='school',
+    connection = pymysql.connect(host=os.getenv('DB_HOST', '127.0.0.1'),
+                                 user=os.getenv('DB_USER', 'root'),
+                                 password=os.getenv('DB_PASS', ''),
+                                 database=os.getenv('DB_NAME', 'school'),
                                  charset='utf8mb4')
     try:
         with connection.cursor() as cursor:
-            query = f"SELECT * FROM {table_name}"
+            if not re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', table_name):
+                return "Invalid table name"
+            query = f"SELECT * FROM `{table_name}`"
             cursor.execute(query)
 
             # 获取所有列名
